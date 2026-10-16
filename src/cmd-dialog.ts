@@ -4,11 +4,17 @@ import { customElement, property, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
-import { tinykeys } from "tinykeys";
+import { tinykeys, type KeybindingOptions } from "tinykeys";
 import type { Action } from "./action.js";
 import type { CmdAction } from "./cmd-action.js";
 import "./cmd-action.js";
 import style from "./style.css?inline";
+
+/**
+ * tinykeys v4 ignores key events from form fields and key repeats by default;
+ * keep the pre-v4 behaviour so hotkeys keep working while an input is focused.
+ */
+const keybindingOptions: KeybindingOptions = { ignore: () => false };
 
 @customElement("cmd-dialog")
 export class CmdDialog extends LitElement {
@@ -155,7 +161,7 @@ export class CmdDialog extends LitElement {
 		};
 
 		for (const hotkey of this.hotkey.split("|")) {
-			this._cleanups.push(tinykeys(window, { [hotkey]: toggleDialog }));
+			this._cleanups.push(tinykeys(window, { [hotkey]: toggleDialog }, keybindingOptions));
 		}
 
 		const navigate = {
@@ -175,13 +181,17 @@ export class CmdDialog extends LitElement {
 
 		// Navigate through actions
 		this._cleanups.push(
-			tinykeys(this, {
-				ArrowUp: navigate.prev,
-				"Shift+Tab": navigate.prev,
-				ArrowDown: navigate.next,
-				Tab: navigate.next,
-				Enter: navigate.open,
-			}),
+			tinykeys(
+				this,
+				{
+					ArrowUp: navigate.prev,
+					"Shift+Tab": navigate.prev,
+					ArrowDown: navigate.next,
+					Tab: navigate.next,
+					Enter: navigate.open,
+				},
+				keybindingOptions,
+			),
 		);
 	}
 
@@ -204,11 +214,15 @@ export class CmdDialog extends LitElement {
 				const hotkeys = action.hotkey ? action.hotkey.split("|") : [];
 				for (const hotkey of hotkeys) {
 					this._actionCleanups.push(
-						tinykeys(window, {
-							[hotkey]: (event: KeyboardEvent) => {
-								this._triggerAction(action, event);
+						tinykeys(
+							window,
+							{
+								[hotkey]: (event: KeyboardEvent) => {
+									this._triggerAction(action, event);
+								},
 							},
-						}),
+							keybindingOptions,
+						),
 					);
 				}
 			}
