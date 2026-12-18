@@ -6,7 +6,8 @@
 		"suspicious": "warn"
 	},
 	"rules": {
-		"import/no-unassigned-import": "off"
+		"import/no-unassigned-import": "off",
+		"no-underscore-dangle": "off"
 	},
 	"ignorePatterns": ["dist/**", "types/**"]
 }
