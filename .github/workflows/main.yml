@@ -18,8 +18,10 @@ jobs:
         node-version: [22, 24, current]
         os:
           - ubuntu-latest
-          - macos-latest
           # - windows-latest
+        include:
+          - node-version: current
+            os: macos-latest
 
     steps:
       - uses: actions/checkout@v7
